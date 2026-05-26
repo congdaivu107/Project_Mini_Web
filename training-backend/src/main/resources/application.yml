@@ -1,0 +1,60 @@
+server:
+  port: ${SERVER_PORT:8081}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: training-backend
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${APP_DATASOURCE_URL}
+    username: ${APP_DATASOURCE_USERNAME}
+    password: ${APP_DATASOURCE_PASSWORD}
+    hikari:
+      pool-name: training-backend-pool
+      maximum-pool-size: ${APP_DATASOURCE_POOL_MAX_SIZE:10}
+      minimum-idle: ${APP_DATASOURCE_POOL_MIN_IDLE:2}
+      connection-timeout: ${APP_DATASOURCE_CONNECTION_TIMEOUT_MS:20000}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/training-realm}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  security:
+    cors:
+      allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+      allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+      allowed-headers: Authorization,Content-Type,X-Request-Id
+    jwt:
+      client-id: ${KEYCLOAK_CLIENT_ID:angular-frontend}
+
+logging:
+  level:
+    root: INFO
+    com.training.backend: DEBUG
+    org.springframework.security: INFO
+

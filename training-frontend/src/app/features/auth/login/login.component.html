@@ -1,0 +1,63 @@
+<main class="login-shell">
+  <section class="brand-panel" aria-label="Training Auth">
+    <div class="brand-mark" aria-hidden="true">TA</div>
+    <div>
+      <p class="eyebrow">Enterprise IAM</p>
+      <h1>Training Auth</h1>
+    </div>
+  </section>
+
+  <section class="auth-panel">
+    <form class="login-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-heading">
+        <p class="eyebrow">Đăng nhập hệ thống</p>
+        <h2>Welcome back</h2>
+      </div>
+
+      <label class="field">
+        <span>Username</span>
+        <input
+          type="text"
+          autocomplete="username"
+          placeholder="admin"
+          formControlName="username"
+          [attr.aria-invalid]="form.controls.username.invalid && form.controls.username.touched"
+        />
+      </label>
+      @if (hasError('username', 'required')) {
+        <p class="field-error">Username không được để trống.</p>
+      }
+      @if (hasError('username', 'minlength')) {
+        <p class="field-error">Username cần ít nhất 3 ký tự.</p>
+      }
+
+      <label class="field">
+        <span>Password</span>
+        <input
+          type="password"
+          autocomplete="current-password"
+          placeholder="123456"
+          formControlName="password"
+          [attr.aria-invalid]="form.controls.password.invalid && form.controls.password.touched"
+        />
+      </label>
+      @if (hasError('password', 'required')) {
+        <p class="field-error">Password không được để trống.</p>
+      }
+      @if (hasError('password', 'minlength')) {
+        <p class="field-error">Password cần ít nhất 6 ký tự.</p>
+      }
+
+      @if (serverError()) {
+        <p class="server-error" role="alert">{{ serverError() }}</p>
+      }
+
+      <button type="submit" [disabled]="!canSubmit()">
+        {{ loading() ? 'Đang xử lý...' : 'Đăng nhập' }}
+      </button>
+    </form>
+
+    <footer>© {{ currentYear }} Training System</footer>
+  </section>
+</main>
+

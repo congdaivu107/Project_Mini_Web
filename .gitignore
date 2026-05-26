@@ -1,0 +1,13 @@
+.DS_Store
+target/
+node_modules/
+dist/
+.angular/
+.idea/
+.vscode/
+*.log
+.env
+!.env.example
+infrastructure/providers/*.jar
+training-backend/.mvn/wrapper/maven-wrapper.jar
+

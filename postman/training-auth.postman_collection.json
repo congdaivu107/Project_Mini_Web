@@ -1,0 +1,222 @@
+{
+  "info": {
+    "name": "Training Auth - Keycloak Direct Grant + Spring Boot",
+    "_postman_id": "0bd67361-f14b-4d3c-8ba3-6c7e2c1b52a2",
+    "description": "Login with PostgreSQL-backed users through Keycloak Direct Grant, then call Spring Boot public/protected/admin APIs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "keycloak_base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "backend_base_url",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "realm",
+      "value": "training-realm"
+    },
+    {
+      "key": "client_id",
+      "value": "angular-frontend"
+    },
+    {
+      "key": "username",
+      "value": "admin"
+    },
+    {
+      "key": "password",
+      "value": "123456"
+    },
+    {
+      "key": "current_access_token",
+      "value": ""
+    },
+    {
+      "key": "current_refresh_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Keycloak Login Direct Grant",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password",
+              "type": "text"
+            },
+            {
+              "key": "client_id",
+              "value": "{{client_id}}",
+              "type": "text"
+            },
+            {
+              "key": "username",
+              "value": "{{username}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{keycloak_base_url}}/realms/{{realm}}/protocol/openid-connect/token",
+          "host": [
+            "{{keycloak_base_url}}"
+          ],
+          "path": [
+            "realms",
+            "{{realm}}",
+            "protocol",
+            "openid-connect",
+            "token"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Login returns HTTP 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "pm.test('Response contains access_token', function () {",
+              "  pm.expect(json.access_token).to.be.a('string').and.not.empty;",
+              "});",
+              "",
+              "pm.collectionVariables.set('current_access_token', json.access_token);",
+              "pm.collectionVariables.set('current_refresh_token', json.refresh_token || '');"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Spring Public Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{backend_base_url}}/api/public/health",
+          "host": [
+            "{{backend_base_url}}"
+          ],
+          "path": [
+            "api",
+            "public",
+            "health"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Public API is available', function () {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Spring Protected Profile",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{current_access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{backend_base_url}}/api/profile/me",
+          "host": [
+            "{{backend_base_url}}"
+          ],
+          "path": [
+            "api",
+            "profile",
+            "me"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Protected API accepts the token', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response has profile data', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.data.username).to.be.a('string');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Spring Admin Only",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{current_access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{backend_base_url}}/api/profile/admin",
+          "host": [
+            "{{backend_base_url}}"
+          ],
+          "path": [
+            "api",
+            "profile",
+            "admin"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Admin API returns 200 for admin or 403 for user', function () {",
+              "  pm.expect([200, 403]).to.include(pm.response.code);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ]
+}

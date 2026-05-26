@@ -1,0 +1,52 @@
+<main class="profile-shell">
+  <nav class="topbar" aria-label="Main">
+    <a routerLink="/profile" class="brand">Training Auth</a>
+    <div class="actions">
+      @if (authService.hasAnyRole(['ROLE_ADMIN'])) {
+        <a routerLink="/admin">Admin</a>
+      }
+      <button type="button" (click)="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <section class="content">
+    <header>
+      <p class="eyebrow">Authenticated session</p>
+      <h1>Profile</h1>
+    </header>
+
+    @if (loading()) {
+      <p class="muted">Đang tải...</p>
+    } @else if (error()) {
+      <p class="error">{{ error() }}</p>
+    } @else if (profile(); as user) {
+      <article class="profile-card">
+        <dl>
+          <div>
+            <dt>Username</dt>
+            <dd>{{ user.username }}</dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd>{{ user.email }}</dd>
+          </div>
+          <div>
+            <dt>Name</dt>
+            <dd>{{ user.firstName }} {{ user.lastName }}</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd>{{ user.enabled ? 'Enabled' : 'Disabled' }}</dd>
+          </div>
+        </dl>
+
+        <div class="roles" aria-label="Roles">
+          @for (role of user.roles; track role) {
+            <span>{{ role }}</span>
+          }
+        </div>
+      </article>
+    }
+  </section>
+</main>
+

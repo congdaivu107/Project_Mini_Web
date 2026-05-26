@@ -1,0 +1,82 @@
+{
+  "realm": "training-realm",
+  "id": "training-realm",
+  "enabled": true,
+  "displayName": "Training Realm",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "roles": {
+    "realm": [
+      {
+        "name": "ROLE_ADMIN",
+        "description": "System administrator"
+      },
+      {
+        "name": "ROLE_USER",
+        "description": "Regular authenticated user"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "angular-frontend",
+      "name": "Angular Frontend",
+      "enabled": true,
+      "publicClient": true,
+      "clientAuthenticatorType": "none",
+
+      "protocol": "openid-connect",
+
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "multivalued": "true",
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    }
+  ],
+  "components": {
+    "org.keycloak.storage.UserStorageProvider": [
+      {
+        "name": "postgres-users",
+        "providerId": "custom-postgres-user-storage",
+        "config": {
+          "enabled": [
+            "true"
+          ],
+          "priority": [
+            "0"
+          ],
+          "cachePolicy": [
+            "NO_CACHE"
+          ]
+        }
+      }
+    ]
+  }
+}
